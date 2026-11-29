@@ -57,6 +57,21 @@ NagiBridge 系列能用，但有三类问题挡住了我们要做的事：
 | `GET /probe/active_menu` | **通用菜单探针**：把任意菜单摊成标量字段 + 可点击控件 |
 | `GET /screen` | **窗口/视口探针**：物理像素窗口矩形、鼠标位置、焦点状态、菜单结构（菜单部分与 `/probe/active_menu` 同源，一次拿到省一次往返） |
 
+### `GET /surroundings` 的作物格
+
+一格如果种了东西，`tiles[]` 里会带这些字段：
+
+| 字段 | 含义 |
+|---|---|
+| `crop` | **收获物**的物品 id（`Crop.indexOfHarvest`），如防风草 = `24` |
+| `cropPhase` | 生长阶段（从 0 起） |
+| `harvestable` | 现在能不能收 |
+| `cropName` | 收获物的显示名 —— ⚠️ **本地化**（中文档是「防风草」），别拿它做 id 匹配 |
+| `seedId` | **种子的物品 id**（`Crop.netSeedIndex`，0.3.3 起），如防风草种子 = `472` |
+
+> 要「收完补种同种作物」，用 `seedId` 去背包按 `itemId` 匹配（`replant` 就是这么做的）；
+> `cropName` 只适合给人看 —— 按它拼 "&lt;作物名&gt; Seeds" 在中文档里必然对不上。
+
 ### `GET /screen` 的返回
 
 一次拿到「窗口在哪、鼠标在哪、有没有焦点、现在开着什么菜单」——**排查"点了没反应"时先看它**。实测返回：
@@ -146,7 +161,7 @@ BobberBar.update 成功 → rod.pullFishFromWater(...)         只 Fire 一个 N
 全程不碰 `whichFish`、不造物品，发鱼仍走游戏自己的 `createItemDebris`。
 `POST /debug/fishchain {"action":"none"}` 可把整条链的状态一次摊开。
 
-### 连续钓（v0.3.2，不再空转）
+### 连续钓（v0.3.3，不再空转）
 
 四节点快照（cast 前 / cast 后 / 咬钩后 / 提竿后）定位到：`reelOnce` 里那句
 `if not p.CanMove then p.forceCanMove ()` 是元凶 —— 抛竿/等咬钩期间
@@ -294,7 +309,7 @@ export DOTNET=/path/to/dotnet     # SDK 不在 PATH 里时指定
 启动游戏后 SMAPI 日志里应该出现：
 
 ```
-[ALERT JunimoBridge] JunimoBridge 0.3.2 已启动，HTTP 监听 http://localhost:7850/
+[ALERT JunimoBridge] JunimoBridge 0.3.3 已启动，HTTP 监听 http://localhost:7850/
 [INFO  JunimoBridge] JunimoBridge 已应用 6 个 Harmony 补丁（…）
 ```
 
