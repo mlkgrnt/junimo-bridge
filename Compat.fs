@@ -273,6 +273,7 @@ module Compat =
         let mutable cropPhase = -1
         let mutable harvestable = false
         let mutable cropName: string option = None
+        let mutable seedId: string option = None
         let mutable fert: string option = None
 
         match loc.terrainFeatures.TryGetValue v with
@@ -286,6 +287,13 @@ module Compat =
                 cropId <- Some id
                 cropPhase <- safe (fun () -> dirt.crop.currentPhase.Value) 0
                 harvestable <- safe (fun () -> dirt.readyForHarvest()) false
+                // 种子 id（Crop.netSeedIndex）：`replant` 靠它把「刚收空的这格」种回同种作物，
+                // 不用在客户端维护「收获物 → 种子」的映射表。ToString() 兼容 NetString/NetInt。
+                seedId <-
+                    Some(
+                        nz
+                            (safe (fun () -> (dirt.crop.netSeedIndex.Value).ToString()) "")
+                    )
 
                 if nz id <> "" then
                     cropName <-
@@ -382,6 +390,10 @@ module Compat =
 
             match cropName with
             | Some n when nz n <> "" -> fields.Add("cropName", JStr(nz n))
+            | _ -> ()
+
+            match seedId with
+            | Some s when nz s <> "" -> fields.Add("seedId", JStr(nz s))
             | _ -> ()
 
             if watered then
