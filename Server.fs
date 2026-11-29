@@ -121,6 +121,8 @@ module Server =
         let x = fieldInt body "x" -1
         let y = fieldInt body "y" -1
         let timeoutMs = fieldInt body "timeoutMs" 20000
+        // paceMs > 0 = 原生行走（按住方向键、有走路动画，约 4 格/秒）
+        let paceMs = fieldInt body "paceMs" 0
 
         if x < 0 || y < 0 then
             JObj [ "ok", JBool false; "error", JStr "需要 x/y" ]
@@ -138,9 +140,9 @@ module Server =
                 match Actions.warp location -1 -1 with
                 | JObj fields when (fields |> List.exists (fun (k, v) -> k = "ok" && v = JBool false)) ->
                     JObj(fields |> List.filter (fun (k, _) -> k <> "ok"))
-                | _ -> Walk.run x y timeoutMs
+                | _ -> Walk.run x y timeoutMs paceMs
             else
-                Walk.run x y timeoutMs
+                Walk.run x y timeoutMs paceMs
 
     let private route (methodName: string) (path: string) (query: string) (body: string) : int * J =
         match methodName, path with
