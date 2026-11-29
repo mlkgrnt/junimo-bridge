@@ -108,3 +108,7 @@ curl -s --noproxy '*' http://localhost:7850/status
 
 发版后同步更新 `README.md` 的版本示例、端点表与测试数，
 以及 Junimo-MCP / dsh-junimo 两仓库里引用到的执行器版本号。
+## GitHub Release 标题规范
+
+**一律 `JunimoBridge vX.Y.Z`**，不加任何描述性后缀（正文里写细节，见 `release/notes-vX.Y.Z.md`）。
+tag 用 `vX.Y.Z`，与标题里的版本一致。
